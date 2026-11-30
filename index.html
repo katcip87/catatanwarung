@@ -5,7 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#16775a">
   <title>Catatan Warung</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --green: #16775a;
+      --green-dark: #105943;
+      --green-soft: #edf7f2;
+      --ink: #1d2925;
+      --muted: #77827e;
+      --line: #e6ebe8;
+      --bg: #f4f7f5;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+    button, input, select { font: inherit; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: 240px; background: #fff; border-right: 1px solid var(--line); padding: 24px 16px; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 28px; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--green); color: #fff; font-size: 13px; }
+    nav { display: grid; gap: 6px; }
+    .nav-item { border: 0; background: transparent; border-radius: 9px; color: #66716d; padding: 12px 14px; text-align: left; cursor: pointer; display: flex; gap: 11px; }
+    .nav-item.active { background: var(--green-soft); color: var(--green); font-weight: 700; }
+    main { margin-left: 240px; min-height: 100vh; }
+    header { height: 112px; display: flex; align-items: center; gap: 16px; padding: 24px 38px; border-bottom: 1px solid var(--line); background: #fff; }
+    header h1 { margin: 2px 0 0; font-size: 27px; }
+    .eyebrow { margin: 0 0 4px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .date-chip { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 9px 14px; font-size: 13px; }
+    .menu-btn { display: none; border: 0; background: transparent; font-size: 22px; }
+    .page { display: none; padding: 28px 38px 40px; }
+    .page.active { display: block; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+    .stat-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 14px; }
+    .stat-card p { color: var(--muted); margin: 0 0 6px; font-size: 13px; }
+    .stat-card h2 { margin: 0; font-size: 23px; }
+    .stat-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; flex: none; }
+    .green { background: #e1f3eb; color: var(--green); }
+    .blue { background: #e7f0fa; color: #3972a5; }
+    .orange { background: #fff0df; color: #bd741d; }
+    .dashboard-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 16px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: grid; gap: 7px; color: #5d6965; font-size: 13px; font-weight: 650; }
+    input, select { width: 100%; border: 1px solid #dbe3df; border-radius: 8px; background: #fff; padding: 11px 12px; outline: none; color: var(--ink); }
+    input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+    .total-line { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); margin: 18px 0 14px; padding-top: 14px; }
+    .total-line strong { font-size: 20px; color: var(--green); }
+    .primary-btn { border: 0; border-radius: 8px; background: var(--green); color: #fff; padding: 11px 16px; font-weight: 750; cursor: pointer; }
+    .primary-btn:hover { background: var(--green-dark); }
+    .primary-btn.wide { width: 100%; }
+    .transaction-list { display: grid; }
+    .transaction-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding: 11px 0; }
+    .transaction-item:last-child { border: 0; }
+    .transaction-item p { margin: 0 0 3px; font-weight: 700; }
+    .transaction-item small { color: var(--muted); }
+    .transaction-item strong { color: var(--green); }
+    .toolbar { display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .search { display: flex; align-items: center; width: 280px; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 0 11px; }
+    .search input { border: 0; }
+    .search input:focus { box-shadow: none; }
+    .table-panel { padding: 0; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; color: var(--muted); font-size: 12px; background: #fafbfa; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    tr:last-child td { border-bottom: 0; }
+    .stock-low { color: #bd741d; }
+    .stock-ok { color: var(--green); }
+    .action-btn { border: 0; background: transparent; color: var(--green); cursor: pointer; font-weight: 700; margin-right: 8px; }
+    .delete-btn { color: #bc5555; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(20, 35, 29, .38); z-index: 50; align-items: center; justify-content: center; }
+    .modal.open { display: flex; }
+    .modal-card { width: min(480px, calc(100% - 32px)); background: #fff; border-radius: 13px; padding: 22px; }
+    .modal-card form { display: grid; gap: 14px; }
+    .modal-card .primary-btn { margin-top: 4px; }
+    .icon-btn { border: 0; background: transparent; font-size: 24px; color: var(--muted); cursor: pointer; }
+    .toast { position: fixed; right: 24px; bottom: 24px; background: #20352e; color: #fff; border-radius: 8px; padding: 12px 16px; opacity: 0; transform: translateY(12px); transition: .2s; z-index: 60; }
+    .toast.show { opacity: 1; transform: none; }
+    .empty { color: var(--muted); text-align: center; padding: 26px 10px; }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); transition: .2s; }
+      .sidebar.open { transform: none; }
+      .menu-btn { display: block; }
+      main { margin-left: 0; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .page, header { padding-left: 20px; padding-right: 20px; }
+    }
+    @media (max-width: 560px) {
+      header { height: 94px; }
+      .date-chip { display: none; }
+      .page { padding: 18px 12px; }
+      .toolbar { gap: 8px; }
+      .search { width: 100%; }
+      .toolbar .primary-btn { white-space: nowrap; }
+      .form-grid { grid-template-columns: 1fr; }
+      .table-panel { overflow-x: auto; }
+      table { min-width: 620px; }
+    }
+  </style>
 </head>
 <body>
   <aside class="sidebar" id="sidebar">
@@ -83,6 +180,185 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="script.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const store = {
+      products: JSON.parse(localStorage.getItem("cw_products") || "[]"),
+      transactions: JSON.parse(localStorage.getItem("cw_transactions") || "[]")
+    };
+
+    function save() {
+      localStorage.setItem("cw_products", JSON.stringify(store.products));
+      localStorage.setItem("cw_transactions", JSON.stringify(store.transactions));
+    }
+
+    function rupiah(value) {
+      return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value) || 0);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]);
+    }
+
+    function seedProducts() {
+      if (store.products.length) return;
+      store.products = [
+        { id: crypto.randomUUID(), name: "Beras 5kg", purchasePrice: 64000, price: 68000, stock: 12 },
+        { id: crypto.randomUUID(), name: "Gula Pasir 1kg", purchasePrice: 15000, price: 18000, stock: 20 },
+        { id: crypto.randomUUID(), name: "Indomie Goreng", purchasePrice: 2800, price: 3500, stock: 48 },
+        { id: crypto.randomUUID(), name: "Minyak Goreng 1L", purchasePrice: 17000, price: 20000, stock: 8 }
+      ];
+      save();
+    }
+
+    function isToday(date) {
+      return new Date(date).toDateString() === new Date().toDateString();
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function updateSaleTotal() {
+      const product = store.products.find((item) => item.id === $("saleProduct").value);
+      const quantity = Math.max(0, Number($("saleQuantity").value) || 0);
+      $("saleTotal").textContent = rupiah(product ? product.price * quantity : 0);
+    }
+
+    function renderProducts(filter = "") {
+      const search = filter.toLowerCase();
+      const products = store.products.filter((product) => product.name.toLowerCase().includes(search));
+      $("productTable").innerHTML = products.length ? products.map((product) => `
+        <tr>
+          <td><strong>${escapeHtml(product.name)}</strong></td>
+          <td>${rupiah(product.price)}</td>
+          <td><span class="${product.stock <= 5 ? "stock-low" : "stock-ok"}">${product.stock}</span></td>
+          <td><button class="action-btn" onclick="editProduct('${product.id}')">Edit</button><button class="action-btn delete-btn" onclick="deleteProduct('${product.id}')">Hapus</button></td>
+        </tr>`).join("") : '<tr><td colspan="4" class="empty">Produk belum tersedia</td></tr>';
+
+      $("saleProduct").innerHTML = store.products.length ? store.products.map((product) => `
+        <option value="${product.id}" ${product.stock <= 0 ? "disabled" : ""}>${escapeHtml(product.name)} — ${rupiah(product.price)} (Stok ${product.stock})</option>`).join("") : '<option value="">Belum ada produk</option>';
+      $("productCount").textContent = store.products.length;
+      updateSaleTotal();
+    }
+
+    function renderTransactions() {
+      const recent = [...store.transactions].reverse().slice(0, 5);
+      $("recentTransactions").innerHTML = recent.length ? recent.map((transaction) => `
+        <div class="transaction-item"><div><p>${escapeHtml(transaction.productName)}</p><small>${new Date(transaction.date).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })} · ${transaction.quantity} item</small></div><strong>${rupiah(transaction.total)}</strong></div>`).join("") : '<div class="empty">Belum ada transaksi</div>';
+
+      $("transactionTable").innerHTML = [...store.transactions].reverse().map((transaction) => `
+        <tr><td>${new Date(transaction.date).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</td><td>${escapeHtml(transaction.productName)}</td><td>${transaction.quantity}</td><td><strong>${rupiah(transaction.total)}</strong></td><td><button class="action-btn delete-btn" onclick="deleteTransaction('${transaction.id}')">Hapus</button></td></tr>`).join("") || '<tr><td colspan="5" class="empty">Belum ada transaksi</td></tr>';
+
+      const todayTransactions = store.transactions.filter((transaction) => isToday(transaction.date));
+      $("todaySales").textContent = rupiah(todayTransactions.reduce((total, transaction) => total + transaction.total, 0));
+      $("todayTransactions").textContent = todayTransactions.length;
+    }
+
+    window.editProduct = function (id) {
+      const product = store.products.find((item) => item.id === id);
+      if (!product) return;
+      $("productId").value = product.id;
+      $("productName").value = product.name;
+      $("purchasePrice").value = product.purchasePrice || 0;
+      $("productPrice").value = product.price;
+      $("productStock").value = product.stock;
+      $("modalTitle").textContent = "Edit Produk";
+      $("productModal").classList.add("open");
+    };
+
+    window.deleteProduct = function (id) {
+      if (!confirm("Hapus produk ini?")) return;
+      store.products = store.products.filter((product) => product.id !== id);
+      save();
+      renderProducts($("productSearch").value);
+      renderTransactions();
+      showToast("Produk dihapus");
+    };
+
+    window.deleteTransaction = function (id) {
+      if (!confirm("Hapus transaksi ini?")) return;
+      store.transactions = store.transactions.filter((transaction) => transaction.id !== id);
+      save();
+      renderTransactions();
+      showToast("Transaksi dihapus");
+    };
+
+    function openProductModal() {
+      $("productForm").reset();
+      $("productId").value = "";
+      $("purchasePrice").value = 0;
+      $("productStock").value = 0;
+      $("modalTitle").textContent = "Tambah Produk";
+      $("productModal").classList.add("open");
+    }
+
+    $("openProductModal").addEventListener("click", openProductModal);
+    $("closeModal").addEventListener("click", () => $("productModal").classList.remove("open"));
+    $("productModal").addEventListener("click", (event) => {
+      if (event.target === $("productModal")) $("productModal").classList.remove("open");
+    });
+
+    $("productForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const id = $("productId").value;
+      const product = {
+        id: id || crypto.randomUUID(),
+        name: $("productName").value.trim(),
+        purchasePrice: Number($("purchasePrice").value),
+        price: Number($("productPrice").value),
+        stock: Number($("productStock").value)
+      };
+      if (!product.name) return showToast("Nama produk wajib diisi");
+      if (!Number.isFinite(product.price) || product.price < 0) return showToast("Harga tidak valid");
+      if (!Number.isInteger(product.stock) || product.stock < 0) return showToast("Stok tidak valid");
+      if (id) store.products = store.products.map((item) => item.id === id ? product : item);
+      else store.products.push(product);
+      save();
+      renderProducts($("productSearch").value);
+      $("productModal").classList.remove("open");
+      showToast(id ? "Produk diperbarui" : "Produk ditambahkan");
+    });
+
+    $("addSaleBtn").addEventListener("click", () => {
+      const product = store.products.find((item) => item.id === $("saleProduct").value);
+      const quantity = Number($("saleQuantity").value);
+      if (!product) return showToast("Pilih produk terlebih dahulu");
+      if (!Number.isInteger(quantity) || quantity < 1) return showToast("Jumlah tidak valid");
+      if (quantity > product.stock) return showToast("Stok tidak mencukupi");
+      product.stock -= quantity;
+      store.transactions.push({ id: crypto.randomUUID(), productId: product.id, productName: product.name, quantity, total: product.price * quantity, date: new Date().toISOString() });
+      save();
+      renderProducts();
+      renderTransactions();
+      $("saleQuantity").value = 1;
+      showToast("Penjualan berhasil disimpan");
+    });
+
+    $("saleProduct").addEventListener("change", updateSaleTotal);
+    $("saleQuantity").addEventListener("input", updateSaleTotal);
+    $("productSearch").addEventListener("input", (event) => renderProducts(event.target.value));
+
+    document.querySelectorAll(".nav-item").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelectorAll(".page").forEach((page) => page.classList.remove("active"));
+        $(button.dataset.page + "Page").classList.add("active");
+        $("pageTitle").textContent = button.textContent.trim();
+        $("sidebar").classList.remove("open");
+      });
+    });
+
+    $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+    $("today").textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    seedProducts();
+    renderProducts();
+    renderTransactions();
+  </script>
 </body>
 </html>
