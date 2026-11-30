@@ -1,1 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16775a">
+  <title>Catatan Warung</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">CW</span><strong>Catatan Warung</strong></div>
+    <nav>
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-page="products"><span>▣</span> Produk</button>
+      <button class="nav-item" data-page="transactions"><span>▤</span> Transaksi</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+      <div><p class="eyebrow">Ringkasan hari ini</p><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="date-chip" id="today"></div>
+    </header>
+
+    <section class="page active" id="dashboardPage">
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-icon green">Rp</div><div><p>Penjualan Hari Ini</p><h2 id="todaySales">Rp0</h2></div></article>
+        <article class="stat-card"><div class="stat-icon blue">↗</div><div><p>Jumlah Transaksi</p><h2 id="todayTransactions">0</h2></div></article>
+        <article class="stat-card"><div class="stat-icon orange">▣</div><div><p>Total Produk</p><h2 id="productCount">0</h2></div></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Kasir</p><h2>Tambah Penjualan</h2></div></div>
+          <div class="form-grid">
+            <label>Produk<select id="saleProduct"></select></label>
+            <label>Jumlah<input id="saleQuantity" type="number" min="1" value="1"></label>
+          </div>
+          <div class="total-line"><span>Total</span><strong id="saleTotal">Rp0</strong></div>
+          <button class="primary-btn wide" id="addSaleBtn">Simpan Penjualan</button>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Terbaru</p><h2>Transaksi Terakhir</h2></div></div>
+          <div id="recentTransactions" class="transaction-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" id="productsPage">
+      <div class="toolbar">
+        <div class="search"><span>⌕</span><input id="productSearch" placeholder="Cari produk..."></div>
+        <button class="primary-btn" id="openProductModal">＋ Tambah Produk</button>
+      </div>
+      <article class="panel table-panel">
+        <table><thead><tr><th>Nama Produk</th><th>Harga Jual</th><th>Stok</th><th>Aksi</th></tr></thead><tbody id="productTable"></tbody></table>
+      </article>
+    </section>
+
+    <section class="page" id="transactionsPage">
+      <article class="panel table-panel">
+        <table><thead><tr><th>Tanggal</th><th>Produk</th><th>Jumlah</th><th>Total</th><th>Aksi</th></tr></thead><tbody id="transactionTable"></tbody></table>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal" id="productModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="panel-head"><div><p class="eyebrow">Data produk</p><h2 id="modalTitle">Tambah Produk</h2></div><button class="icon-btn" id="closeModal" aria-label="Tutup">×</button></div>
+      <form id="productForm">
+        <input type="hidden" id="productId">
+        <label>Nama Produk<input id="productName" required placeholder="Contoh: Indomie Goreng"></label>
+        <div class="form-grid">
+          <label>Harga Beli<input id="purchasePrice" type="number" min="0" value="0" required></label>
+          <label>Harga Jual<input id="productPrice" type="number" min="0" required></label>
+        </div>
+        <label>Stok Awal<input id="productStock" type="number" min="0" value="0" required></label>
+        <button type="submit" class="primary-btn">Simpan Produk</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
 
